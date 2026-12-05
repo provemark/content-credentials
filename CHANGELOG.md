@@ -19,6 +19,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.22.1] - 2026-12-05
+
+A patch release: the verifier range moves to 0.12, from 0.12.1 (SPEC-042
+Amendment 13). No API change and no code change in `src/`. Through
+`C2paVerifierReader`, verifier 0.12.1 follows three rules C2PA 2.5 changed,
+as `c2patool` reads them, and 0.12.0 refuses a data box twin of unknown type
+that 0.11 let pass. Tested against verifier 0.12.1. A host that asks for
+verifier `^0.11` keeps 0.22.0.
+
 ### Changed
 
 - **The verifier range moves to 0.12, from 0.12.1** (SPEC-042 Amendment 13;
@@ -2267,7 +2276,8 @@ spike. `composer check` (Pint + PHPStan level max + Pest + Deptrac) is green.
 - Documentation: `specs/`, `docs/adr/` (ADR-0001 PSR-18 injection, ADR-0002 HTTP
   client discovery), `docs/c2pa-primer.md`, and `NOTES.md`.
 
-[Unreleased]: https://github.com/provemark/content-credentials/compare/v0.22.0...main
+[Unreleased]: https://github.com/provemark/content-credentials/compare/v0.22.1...main
+[0.22.1]: https://github.com/provemark/content-credentials/releases/tag/v0.22.1
 [0.22.0]: https://github.com/provemark/content-credentials/releases/tag/v0.22.0
 [0.21.0]: https://github.com/provemark/content-credentials/releases/tag/v0.21.0
 [0.20.1]: https://github.com/provemark/content-credentials/releases/tag/v0.20.1
