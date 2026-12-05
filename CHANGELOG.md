@@ -21,6 +21,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **The verifier range moves to 0.12, from 0.12.1** (SPEC-042 Amendment 13;
+  `require-dev` `^0.12.1`, `conflict` `<0.12.1 || >=0.13`).
+  `provemark/c2pa-verifier` 0.12.0 is a minor (one constructor added, an
+  optional ML-DSA switch, off by default) and refuses a data box twin of
+  unknown type that 0.11 let pass; 0.12.1 follows three rules C2PA 2.5
+  changed, as `c2patool` reads them: a zeroed redaction placeholder is a
+  redaction, the same chain under COSE label 33 and `"x5chain"` is one
+  credential, and a cut or doubled text wrapper is no manifest. No code
+  changes here. A host on verifier `^0.11` keeps 0.22.0 until it asks for
+  `^0.12`.
 - **The documented thumbnail exception has ended** (SPEC-036 Amendment 1).
   `docs/readers.md` and the primer (§1, §11) said the engine places its
   generated thumbnail in `gathered_assertions`. On c2pa-rs 0.92.2 it lands in
