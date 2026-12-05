@@ -550,6 +550,42 @@ service: 52 passed, 4 skipped, as with 0.10.0). The new pin was seen red
 on the old `composer.json` first. No criterion changes. AC9's test takes the
 new pin.
 
+## Amendment 13 (2026-12-05, proposed; build waits for approval)
+
+The verifier released 0.12.0 and 0.12.1 on 2026-12-05. 0.12.0 is a minor:
+its contract grows from 217 to 218 symbols (`FragmentedVerifier::__construct`),
+and `Verifier` takes an optional `mlDsa` argument, off by default; nothing
+removed or renamed. It also refuses a data box twin of unknown type that
+0.11 let pass (its SPEC-067 amendment 2): such a file was `Valid` there and
+is `Invalid` now. 0.12.1 is a patch with no contract change; it follows
+three rules C2PA 2.5 changed, as `c2patool` reads them: a redacted
+assertion kept as a zeroed Redaction UUID box is a redaction (its SPEC-035
+amendment 8), the same chain under COSE label 33 and `"x5chain"` is one
+credential (its SPEC-047 amendment 3), and a cut or doubled text wrapper is
+no manifest (its SPEC-060 amendment 4). Through this package's verifier
+route the first two were `Invalid` whatever the file held. This package's
+reader matches on no `StatusCode` case and passes no `mlDsa`, so nothing in
+its code changes.
+
+**The range moves to 0.12, from 0.12.1**: `require-dev` is
+`"provemark/c2pa-verifier": "^0.12.1"` and `conflict` is
+`"<0.12.1 || >=0.13"`, one minor as before, with the floor on the patch that
+carries the reason for the move, as Amendment 8 put it on 0.8.2. `conflict`
+refused 0.12 until now, and a consumer of both packages (the Drupal module)
+cannot take the verifier's minor while it does. A host that asks for
+verifier `^0.11` keeps this package's 0.22.0, which Composer still offers.
+`VerifierVersionRangeTest` pins it ("tests against the verifier that reads
+C2PA 2.5's redaction placeholder"), in place of Amendment 12's pin.
+
+To be measured with 0.12.1 installed, before any other change: `composer
+check`, where only Amendment 12's pin may fail; and the integration tests
+that use the verifier (`VerifierReaderEquivalenceTest`,
+`IngredientEquivalenceTest`, `RemoteManifestFetchTest`) against the running
+service, compared with the 52 passed and 4 skipped of Amendment 12. The new
+pin is to be seen red on the old `composer.json` first. No criterion
+changes. AC9's test takes the new pin. The release that carries this is a
+patch, 0.22.1, so that a host on `^0.22` can take it.
+
 ## API sketch
 
 ```php
