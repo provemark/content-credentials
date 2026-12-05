@@ -47,14 +47,16 @@ it('refuses every verifier version outside the tested range', function () {
         ->toBe(sprintf('<%s || >=0.%d', $floor, $minor + 1));
 })->group('SPEC-042');
 
-it('tests against the verifier that verifies the box hash in a JPEG', function () {
-    // SPEC-042 Amendment 12: 0.11 is the range. 0.11.0 verifies the general
-    // box hash in a JPEG (its SPEC-090), as Microsoft Bing Image Creator
-    // writes every file, and reads JUMBF URIs without the leading slash (its
-    // SPEC-042). Five StatusCode cases, none of which this package matches
-    // on. 0.10.x stays out: one minor, as this package measured it.
-    expect(spec042ComposerSection('require-dev')['provemark/c2pa-verifier'] ?? null)->toBe('^0.11')
-        ->and(spec042ComposerSection('conflict')['provemark/c2pa-verifier'] ?? null)->toBe('<0.11 || >=0.12');
+it('tests against the verifier that reads the C2PA 2.5 redaction placeholder', function () {
+    // SPEC-042 Amendment 13: 0.12 is the range, from 0.12.1. 0.12.0 refuses a
+    // data box twin of unknown type that 0.11 let pass (its SPEC-067
+    // amendment 2); 0.12.1 reads a zeroed Redaction UUID box as a redaction,
+    // the same chain under label 33 and "x5chain" as one credential, and a
+    // cut or doubled text wrapper as no manifest (C2PA 2.5). No StatusCode
+    // case this package matches on. 0.11.x and 0.12.0 stay out: one minor,
+    // from the patch that carries the reason.
+    expect(spec042ComposerSection('require-dev')['provemark/c2pa-verifier'] ?? null)->toBe('^0.12.1')
+        ->and(spec042ComposerSection('conflict')['provemark/c2pa-verifier'] ?? null)->toBe('<0.12.1 || >=0.13');
 })->group('SPEC-042', 'SPEC-046');
 
 it('keeps the verifier out of require', function () {
