@@ -263,9 +263,10 @@ So switching an existing site to this reader can turn verdicts on uploaded files
 from `Valid` to `Invalid`. Try it on your own files before relying on it. What
 else differs:
 
-- **TIFF and SVG are refused** with `ReadFailedException`. The verifier does
-  not read them yet, and would otherwise report a signed file as carrying no
-  credentials. To decide before reading, ask
+- **SVG is refused** with `ReadFailedException`. The verifier does not read
+  it, and would otherwise report a signed file as carrying no credentials.
+  TIFF was refused the same way until verifier 0.13, which reads its tag
+  52545; from this package's 0.23.0 it is read (SPEC-042 Amendment 14). To decide before reading, ask
   `C2paVerifierReader::supports($mediaType)`: it answers without the verifier
   installed, and `read()` refuses exactly what it says no to (SPEC-044).
 - **The declared media type plays no part.** The verifier identifies the

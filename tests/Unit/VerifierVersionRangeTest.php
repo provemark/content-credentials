@@ -47,16 +47,13 @@ it('refuses every verifier version outside the tested range', function () {
         ->toBe(sprintf('<%s || >=0.%d', $floor, $minor + 1));
 })->group('SPEC-042');
 
-it('tests against the verifier that reads the C2PA 2.5 redaction placeholder', function () {
-    // SPEC-042 Amendment 13: 0.12 is the range, from 0.12.1. 0.12.0 refuses a
-    // data box twin of unknown type that 0.11 let pass (its SPEC-067
-    // amendment 2); 0.12.1 reads a zeroed Redaction UUID box as a redaction,
-    // the same chain under label 33 and "x5chain" as one credential, and a
-    // cut or doubled text wrapper as no manifest (C2PA 2.5). No StatusCode
-    // case this package matches on. 0.11.x and 0.12.0 stay out: one minor,
-    // from the patch that carries the reason.
-    expect(spec042ComposerSection('require-dev')['provemark/c2pa-verifier'] ?? null)->toBe('^0.12.1')
-        ->and(spec042ComposerSection('conflict')['provemark/c2pa-verifier'] ?? null)->toBe('<0.12.1 || >=0.13');
+it('tests against the verifier that reads TIFF', function () {
+    // SPEC-042 Amendment 14: 0.13 reads the manifest store in a TIFF's tag
+    // 52545 (its SPEC-093), so AC3 no longer refuses TIFF. A minor: the
+    // report's format gains `tiff` and the Verifier constructor a last
+    // parameter, neither of which this package reads. One minor, as before.
+    expect(spec042ComposerSection('require-dev')['provemark/c2pa-verifier'] ?? null)->toBe('^0.13')
+        ->and(spec042ComposerSection('conflict')['provemark/c2pa-verifier'] ?? null)->toBe('<0.13 || >=0.14');
 })->group('SPEC-042', 'SPEC-046');
 
 it('keeps the verifier out of require', function () {

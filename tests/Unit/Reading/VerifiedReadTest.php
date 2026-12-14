@@ -164,7 +164,6 @@ it('AC5: a refusal is the same refusal, never half a result', function (Asset $a
     expect($fromRead)->not->toBe('')
         ->and($fromReadVerified)->toBe($fromRead);
 })->with([
-    'TIFF' => fn () => new Asset((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/signed-spec042.tiff'), MediaType::Tiff),
     'SVG' => fn () => new Asset((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/signed-spec042.svg'), MediaType::Svg),
     'truncated' => fn () => new Asset(substr(spec046Fixture('cs-parent.png'), 0, 20000), MediaType::Png),
 ])->group('SPEC-046');
@@ -228,7 +227,6 @@ it('AC5 (Amendment 1): a refusal the verifier answered carries its report; one i
             ->and(is_array($active) ? ($active['failure'] ?? []) : [])->not->toBe([]);
     }
 })->with([
-    'TIFF' => [fn () => new Asset((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/signed-spec042.tiff'), MediaType::Tiff), false],
     'SVG' => [fn () => new Asset((string) file_get_contents(dirname(__DIR__, 2).'/Fixtures/signed-spec042.svg'), MediaType::Svg), false],
     'truncated' => [fn () => new Asset(substr(spec046Fixture('cs-parent.png'), 0, 20000), MediaType::Png), true],
     'a refused store' => [fn () => new Asset(spec046Fixture('child-overruns.png'), MediaType::Png), true],

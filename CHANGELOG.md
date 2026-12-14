@@ -19,6 +19,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **The verifier range moves to 0.13, and the verifier route reads TIFF**
+  (SPEC-042 Amendment 14; `require-dev` `^0.13`, `conflict`
+  `<0.13 || >=0.14`). `provemark/c2pa-verifier` 0.13.0 reads the manifest
+  store in a TIFF's tag 52545, classic TIFF and BigTIFF, either byte order
+  (its SPEC-093). `C2paVerifierReader` no longer refuses `image/tiff`, and
+  `supports(MediaType::Tiff)` is `true`; SVG is still refused. The verifier
+  is a minor: the report's `format` has a new value, `tiff`, and the
+  `Verifier` constructor a new last parameter, neither of which this
+  package reads. A host that asks for verifier `^0.12` keeps 0.22.1.
+
 ## [0.22.1] - 2026-12-05
 
 A patch release: the verifier range moves to 0.12, from 0.12.1 (SPEC-042
