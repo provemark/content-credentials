@@ -19,6 +19,17 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-14
+
+A minor release: the verifier route reads TIFF (SPEC-042 Amendment 14).
+`C2paVerifierReader` no longer refuses `image/tiff`, and the tested
+verifier range moves to 0.13, whose 0.13.0 reads a TIFF's manifest store.
+No public class or method is added or removed; what widens is the set of
+types one reader reads, so a caller that relied on a TIFF being refused on
+this route now gets a report. Tested against verifier 0.13.0. A project
+that requires `^0.22` must move to `^0.23` to read TIFF here; a host on
+verifier `^0.12` keeps 0.22.1.
+
 ### Changed
 
 - **The verifier range moves to 0.13, and the verifier route reads TIFF**
@@ -2288,7 +2299,8 @@ spike. `composer check` (Pint + PHPStan level max + Pest + Deptrac) is green.
 - Documentation: `specs/`, `docs/adr/` (ADR-0001 PSR-18 injection, ADR-0002 HTTP
   client discovery), `docs/c2pa-primer.md`, and `NOTES.md`.
 
-[Unreleased]: https://github.com/provemark/content-credentials/compare/v0.22.1...main
+[Unreleased]: https://github.com/provemark/content-credentials/compare/v0.23.0...main
+[0.23.0]: https://github.com/provemark/content-credentials/releases/tag/v0.23.0
 [0.22.1]: https://github.com/provemark/content-credentials/releases/tag/v0.22.1
 [0.22.0]: https://github.com/provemark/content-credentials/releases/tag/v0.22.0
 [0.21.0]: https://github.com/provemark/content-credentials/releases/tag/v0.21.0
