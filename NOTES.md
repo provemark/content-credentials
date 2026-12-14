@@ -143,4 +143,4 @@ Follow these before searching; most questions are already answered in one step.
 | **86** | 2026-12-05 | [The verifier range moves to 0.12, from 0.12.1 (SPEC-042 Amendment 13)](notes/step-86-verifier-range-0-12.md) |
 | **87** | 2026-12-05 | [0.22.1 prepared and released (SPEC-042 Amendment 13), tested against verifier 0.12.1](notes/step-87-release-0-22-1.md) |
 | **88** | 2026-12-14 | [The verifier range moves to 0.13, and TIFF is read (SPEC-042 Amendment 14)](notes/step-88-verifier-0-13-tiff.md) |
-| **89** | 2026-12-14 | [0.23.0 prepared (SPEC-042 Amendment 14): the verifier route reads TIFF](notes/step-89-release-0-23-0.md) |
+| **89** | 2026-12-14 | [0.23.0 prepared and released (SPEC-042 Amendment 14): the verifier route reads TIFF](notes/step-89-release-0-23-0.md) |
