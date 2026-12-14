@@ -142,3 +142,4 @@ Follow these before searching; most questions are already answered in one step.
 | **85** | 2026-11-27 | [c2pa-node 0.12.2 taken (c2pa-rs 0.92.2): the thumbnail moved to created_assertions (SPEC-036 Amendment 1)](notes/step-85-c2pa-node-0-12-2-taken.md) |
 | **86** | 2026-12-05 | [The verifier range moves to 0.12, from 0.12.1 (SPEC-042 Amendment 13)](notes/step-86-verifier-range-0-12.md) |
 | **87** | 2026-12-05 | [0.22.1 prepared and released (SPEC-042 Amendment 13), tested against verifier 0.12.1](notes/step-87-release-0-22-1.md) |
+| **88** | 2026-12-14 | [The verifier range moves to 0.13, and TIFF is read (SPEC-042 Amendment 14)](notes/step-88-verifier-0-13-tiff.md) |

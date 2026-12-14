@@ -36,11 +36,12 @@ use Provemark\ContentCredentials\Core\Support\ServiceError;
 final class C2paVerifierReader implements ReaderInterface
 {
     /**
-     * The types verifier v0.5 and v0.6 do not read (SPEC-042 AC3, Amendment 4). Read anyway, a
-     * signed TIFF comes back "no manifest", so they are refused before the
-     * verifier is called. Widening this needs a measurement and an amendment.
+     * The types the verifier does not read (SPEC-042 AC3). TIFF left this set
+     * with verifier 0.13, which reads its tag 52545 (Amendment 14). Read anyway,
+     * a signed SVG would come back "no manifest", so it is refused before the
+     * verifier is called. Changing this needs a measurement and an amendment.
      */
-    private const UNSUPPORTED = [MediaType::Tiff, MediaType::Svg];
+    private const UNSUPPORTED = [MediaType::Svg];
 
     /** Above this, the copy of the asset spills to disk (AC10). */
     private const IN_MEMORY_BYTES = 2 * 1024 * 1024;

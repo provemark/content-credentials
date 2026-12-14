@@ -587,6 +587,67 @@ the old `composer.json` first. No criterion changes. AC9's test takes the
 new pin. The release that carries this is a patch, 0.22.1, so that a host
 on `^0.22` can take it.
 
+## Amendment 14 (2026-12-14, approved by Maurice van Loon the same day)
+
+The verifier released 0.13.0 on 2026-12-08 (its SPEC-093): it reads TIFF, a
+manifest store in tag 52545 (C2PA 2.4 §A.3.6), classic TIFF and BigTIFF,
+either byte order. It is a minor: the report's `format` has a new value,
+`tiff`, and the `Verifier` constructor a new last parameter, the TIFF
+reader. This package builds `new Verifier` without arguments and reads
+neither `format` nor the constructor's parameters, so its code changes in
+one place only, AC3's refused set. Its CHANGELOG says that against 0.12.1,
+over every fixture in four trust configurations, only the TIFF verdicts
+move. The Drupal module (its SPEC-052) asks for TIFF on its verifier route
+and cannot have it while `conflict` refuses 0.13.
+
+**The range moves to `^0.13`:** `require-dev` is
+`"provemark/c2pa-verifier": "^0.13"` and `conflict` is `"<0.13 || >=0.14"`,
+one minor as before. `VerifierVersionRangeTest` pins it ("tests against the
+verifier that reads TIFF"), in place of Amendment 13's pin.
+
+**AC3's refused set becomes SVG alone:**
+`UNSUPPORTED = [MediaType::Svg]`. A TIFF is read like the other types; a
+signed TIFF is no longer refused, and still never reads as "no
+credentials" because the verifier now reads its store. This also changes
+SPEC-044 AC1 (`supports()` is `false` for `Svg` only, `true` for the other
+twelve) and the TIFF datasets of SPEC-046 AC5 and its Amendment 1, which
+used TIFF as the refused type: they keep SVG. The tripwire stays at
+thirteen cases, now "twelve of them readable here". AC1 gains TIFF: twelve
+types compared with the service, and the CI step counts 12, not 11.
+
+**Measured before writing**, on 2026-12-14, in a scratch copy of `8d9636f`
+with only the two constraints and the `UNSUPPORTED` line changed and
+verifier v0.13.0 installed:
+
+- Through `C2paVerifierReader::read()`, without trust: `signed-spec042.tiff`
+  reads with `trainedAlgorithmicMedia` in `digitalSourceTypes()`;
+  `fixture.tiff` (unsigned) reads as no manifest; the verifier's
+  `fixture-signed.tif`, `tiff/multi.tif` and `tiff/flip-image.tif` read
+  with their `algorithmicMedia` source type; `tiff/not-jumbf.tif` raises
+  `VerifierRefusalException` ("the store of tag 52545 is not a JUMBF
+  superbox"). The released 0.22.1 with verifier 0.12.1 refuses
+  `signed-spec042.tiff` with `ReadFailedException`, as AC3 says.
+- Unit suite (integration excluded): 536 passed, 9 skipped, 7 failed. Six
+  are the tests this amendment rewrites: AC3's TIFF dataset, SPEC-044's
+  "says it does not read SVG" (TIFF until SPEC-042 Amendment 14) TIFF dataset, "answers supports()
+  without the verifier installed", SPEC-046 AC5 and its Amendment 1 with
+  the TIFF dataset, and Amendment 13's pin. The seventh,
+  `DocumentationLayoutTest`'s export-ignore check, fails because the
+  scratch copy is not a git checkout; it passes in the repository.
+
+**Not measured yet, and blocking for the pull request:** AC1 with TIFF
+against the running service, in `defaults` and in `hardened`, and under
+trust (`isTrusted()` and the marking on `signed-spec042.tiff`). The CI run
+of the pull request repeats it and must count 12.
+
+The release that carries this is a minor, **0.23.0**: the set of types this
+reader reads widens, and a host on verifier 0.12 keeps 0.22.1, which
+Composer still offers.
+
+Measured after implementing (step 88): with the service running, AC1 in
+`defaults` and in `hardened` compares 12 of 12 types, TIFF included, with
+the service and with `ExtC2paReader`, 37 passed each.
+
 ## API sketch
 
 ```php
@@ -643,11 +704,11 @@ required); 11 verifier comparisons ran in each.
 |----------------------|-----------------------------|----------------------|
 | AC1 | `tests/Integration/VerifierReaderEquivalenceTest.php` :: "agrees with the service reader through the verifier", "finds the marking it was given, through the verifier", "agrees with the service reader on an unsigned asset", "agrees with the in-process reader through the verifier"; `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "reads the signed fixture as trusted, AI-generated and timestamped" | `src/Core/Reading/C2paVerifierReader.php` `read()`; `tests/Integration/ServiceHarness.php` `accessors()` |
 | AC2 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "returns an empty report for an asset with no C2PA data", "reports no validation state for an unsigned asset, as the other readers do", "returns exactly the report ExtC2paReader returns for no manifest"; `tests/Unit/Reading/VerifierOutcomeTest.php` :: "maps no manifest and no failure to an empty report", "treats a report with no has_manifest key as a failure, not as empty" | `src/Core/Reading/VerifierOutcome.php` `toManifestReport()` |
-| AC3 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "refuses a media type the verifier cannot read", "accepts every other media type", "knows of thirteen media types, eleven of them readable here" | `src/Core/Reading/C2paVerifierReader.php` `UNSUPPORTED`, `read()` |
+| AC3 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "refuses a media type the verifier cannot read", "accepts every other media type", "knows of thirteen media types, twelve of them readable here", "reads a signed TIFF, which it refused before verifier 0.13" (Amendment 14) | `src/Core/Reading/C2paVerifierReader.php` `UNSUPPORTED`, `read()` |
 | AC4 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "throws ReadFailedException on input the verifier cannot parse", "throws ReadFailedException for a store the verifier reached but could not decode", "refuses a file whose only manifest is remote, naming the URL", "carries the verifier explanation in the message", "reports a broken hard binding as an Invalid report, not an exception"; `tests/Unit/Reading/VerifierOutcomeTest.php` :: "treats a reached but undecoded store as a failure", "does not call a reached store empty when it decoded nothing and said nothing", "refuses a report whose only manifest is remote", "bounds a remote manifest URL, which comes from the file, and keeps the reason", "reads the embedded manifest when a remote URL is declared beside it" | `src/Core/Reading/VerifierOutcome.php` `toManifestReport()` (Amendments 1 and 2); `tests/Fixtures/remote-manifest-spec042.jpg`; `src/Core/Reading/C2paVerifierReader.php` `read()` |
 | AC5 | `tests/Unit/Reading/VerifierOutcomeTest.php` :: "bounds a long explanation where it enters this package", "bounds an explanation that is not valid UTF-8 without discarding it", "keeps a short explanation verbatim" | `src/Core/Reading/VerifierOutcome.php` via `ServiceError::bound()` |
 | AC6 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "refuses trust settings the verifier refuses, at construction", "verifies without trust when no settings are given", "treats empty settings as no settings" | `src/Core/Reading/C2paVerifierReader.php` `buildSettings()`; `src/Core/Reading/Exception/TrustSettingsRejectedException.php` |
 | AC7 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "reports itself available when the verifier is installed", "names the package to install when the verifier is absent" | `src/Core/Reading/C2paVerifierReader.php` `isAvailable()`, `__construct()`; `src/Core/Reading/Exception/VerifierMissingException.php` |
 | AC8 | `tests/Unit/Laravel/ReaderSelectionTest.php` :: "binds the pure-PHP reader when the mode is verifier", "reports verifier as the mode, configured and resolved", "passes the configured settings file to the pure-PHP reader", "treats an empty settings value as no trust, not as an error", "refuses a settings path that does not exist, when the reader is resolved", "refuses a settings file the verifier refuses, when the reader is resolved", "names verifier among the accepted modes when refusing", "does not resolve auto to the verifier, though it is installed" | `src/Laravel/ReaderFactory.php` `MODES`, `make()`, `verifierSettings()`; `config/content-credentials.php` `verifier_settings` |
-| AC9 | `tests/Unit/VerifierVersionRangeTest.php` :: "refuses every verifier version outside the tested range", "tests against the verifier that reads the C2PA 2.5 redaction placeholder" (Amendment 13; Amendments 7 to 10's pins before it), "keeps the verifier out of require"; `tests/Integration/VerifierReaderEquivalenceTest.php` :: "agrees with the service reader through the verifier", "agrees with the in-process reader through the verifier" | `.github/workflows/ci.yml` steps "Assert the verifier comparison ran (SPEC-042)" and "Assert the verifier-extension comparison ran (SPEC-042)" (counted 0 on a skipped run, 11 on a real one); `composer.json` `require-dev`, `conflict` (ADR-0007 addendum); `docs/adr/ADR-0007-the-verifier-as-an-optional-reader.md` |
+| AC9 | `tests/Unit/VerifierVersionRangeTest.php` :: "refuses every verifier version outside the tested range", "tests against the verifier that reads TIFF" (Amendment 14; Amendments 7 to 10 and 13's pins before it), "keeps the verifier out of require"; `tests/Integration/VerifierReaderEquivalenceTest.php` :: "agrees with the service reader through the verifier", "agrees with the in-process reader through the verifier" | `.github/workflows/ci.yml` steps "Assert the verifier comparison ran (SPEC-042)" and "Assert the verifier-extension comparison ran (SPEC-042)" (counted 0 on a skipped run, 11 on a real one); `composer.json` `require-dev`, `conflict` (ADR-0007 addendum); `docs/adr/ADR-0007-the-verifier-as-an-optional-reader.md` |
 | AC10 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "adds little to peak memory when reading a large asset", "fails with ReadFailedException when the copy cannot spill to disk" | `src/Core/Reading/C2paVerifierReader.php` `IN_MEMORY_BYTES`, `read()` (Amendment 3) |

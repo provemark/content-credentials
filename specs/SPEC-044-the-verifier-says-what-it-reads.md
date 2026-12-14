@@ -115,7 +115,7 @@ final class C2paVerifierReader implements ReaderInterface
 
 | Acceptance criterion | Test (file :: name / group) | Source (file/symbol) |
 |----------------------|-----------------------------|----------------------|
-| AC1 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "says it does not read TIFF or SVG", "says it reads every other media type" | `src/Core/Reading/C2paVerifierReader.php` `supports()` |
+| AC1 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "says it does not read SVG" (TIFF until SPEC-042 Amendment 14), "says it reads every other media type" | `src/Core/Reading/C2paVerifierReader.php` `supports()` |
 | AC2 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "answers supports() without the verifier installed" | `src/Core/Reading/C2paVerifierReader.php` `supports()` |
 | AC3 | `tests/Unit/Reading/C2paVerifierReaderTest.php` :: "refuses up front exactly the types supports() says no to" | `src/Core/Reading/C2paVerifierReader.php` `read()`, `supports()` |
 

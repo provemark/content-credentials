@@ -115,7 +115,7 @@ it('refuses a media type the verifier cannot read', function (MediaType $type) {
     // A SIGNED asset, so the failure being guarded is visible: read unrefused,
     // the verifier calls it "no manifest" and hasManifest() says false for a
     // file that carries Content Credentials.
-    $bytes = spec042Fixture('signed-spec042.'.($type === MediaType::Tiff ? 'tiff' : 'svg'));
+    $bytes = spec042Fixture('signed-spec042.svg');
 
     $message = spec042Message(fn () => (new C2paVerifierReader)->read(new Asset($bytes, $type)));
 
@@ -124,9 +124,17 @@ it('refuses a media type the verifier cannot read', function (MediaType $type) {
     expect(fn () => (new C2paVerifierReader)->read(new Asset($bytes, $type)))
         ->toThrow(ReadFailedException::class);
 })->with([
-    'TIFF' => [MediaType::Tiff],
     'SVG' => [MediaType::Svg],
 ])->group('SPEC-042');
+
+it('reads a signed TIFF, which it refused before verifier 0.13', function () {
+    // Amendment 14: verifier 0.13 reads the store in tag 52545. Before it, the
+    // signed fixture was refused up front (AC3); now its source type arrives.
+    $report = (new C2paVerifierReader)->read(new Asset(spec042Fixture('signed-spec042.tiff'), MediaType::Tiff));
+
+    expect($report->hasManifest())->toBeTrue()
+        ->and($report->digitalSourceTypes())->toContain('http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia');
+})->group('SPEC-042');
 
 it('accepts every other media type', function (MediaType $type) {
     // AC3's second half: the refused set is a measurement, so a MediaType case
@@ -142,11 +150,11 @@ it('accepts every other media type', function (MediaType $type) {
     fn (MediaType $type) => [$type],
     array_values(array_filter(
         MediaType::cases(),
-        fn (MediaType $type) => ! in_array($type, [MediaType::Tiff, MediaType::Svg], true),
+        fn (MediaType $type) => $type !== MediaType::Svg,
     )),
 ))->group('SPEC-042');
 
-it('knows of thirteen media types, eleven of them readable here', function () {
+it('knows of thirteen media types, twelve of them readable here', function () {
     // The tripwire for a fourteenth: `accepts every other media type` would
     // silently include it. A new case needs a measurement against the verifier
     // first, and this count is what makes someone go and do it.
@@ -359,10 +367,9 @@ it('names the package to install when the verifier is absent', function () {
 
 // --- SPEC-044: the reader says which media types it reads ---------------------
 
-it('says it does not read TIFF or SVG', function (MediaType $type) {
+it('says it does not read SVG', function (MediaType $type) {
     expect(C2paVerifierReader::supports($type))->toBeFalse();
 })->with([
-    'TIFF' => [MediaType::Tiff],
     'SVG' => [MediaType::Svg],
 ])->group('SPEC-044');
 
@@ -374,7 +381,7 @@ it('says it reads every other media type', function (MediaType $type) {
     fn (MediaType $type) => [$type],
     array_values(array_filter(
         MediaType::cases(),
-        fn (MediaType $type) => ! in_array($type, [MediaType::Tiff, MediaType::Svg], true),
+        fn (MediaType $type) => $type !== MediaType::Svg,
     )),
 ))->group('SPEC-044');
 
@@ -392,6 +399,7 @@ it('answers supports() without the verifier installed', function () {
             echo json_encode([
                 'available' => $reader::isAvailable(),
                 'png' => $reader::supports($type::Png),
+                'svg' => $reader::supports($type::Svg),
                 'tiff' => $reader::supports($type::Tiff),
             ]), "\n";
         } catch (Throwable $e) {
@@ -406,7 +414,7 @@ it('answers supports() without the verifier installed', function () {
         escapeshellarg($root),
     ));
 
-    expect(trim($output))->toBe('{"available":false,"png":true,"tiff":false}');
+    expect(trim($output))->toBe('{"available":false,"png":true,"svg":false,"tiff":true}');
 })->group('SPEC-044');
 
 it('refuses up front exactly the types supports() says no to', function (MediaType $type) {

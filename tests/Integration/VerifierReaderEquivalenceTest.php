@@ -53,7 +53,8 @@ function spec042SignedAsset(MediaType $type): Asset
 }
 
 /**
- * The eleven types measured readable by both on 2026-10-07.
+ * The twelve types measured readable by both: eleven on 2026-10-07, TIFF
+ * since verifier 0.13 (SPEC-042 Amendment 14).
  *
  * @return array<string, array{MediaType}>
  */
@@ -65,6 +66,7 @@ function spec042ComparableTypes(): array
         'WebP' => [MediaType::Webp],
         'AVIF' => [MediaType::Avif],
         'GIF' => [MediaType::Gif],
+        'TIFF' => [MediaType::Tiff],
         'WAV' => [MediaType::Wav],
         'MP3' => [MediaType::Mp3],
         'FLAC' => [MediaType::Flac],

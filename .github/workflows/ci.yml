@@ -455,22 +455,23 @@ jobs:
       # SPEC-042 AC9. The verifier comparison runs in the two BLOCKING profiles
       # with the `integration` group, one test per media type. Counted rather
       # than grepped once, because a dataset that lost a type would still match.
-      # 11 = the types measured readable by both readers on 2026-10-07; a change
-      # there is an amendment to SPEC-042, and this number moves with it.
+      # 12 = the types measured readable by both readers: 11 on 2026-10-07, TIFF
+      # since verifier 0.13 (Amendment 14); a change there is an amendment to
+      # SPEC-042, and this number moves with it.
       - name: Assert the verifier comparison ran (SPEC-042)
         if: matrix.profile.name == 'defaults' || matrix.profile.name == 'hardened'
         run: |
           n=$(grep -c '✓.*agrees with the service reader through the verifier' /tmp/pest.out || true)
-          [ "$n" -eq 11 ] \
-            || { echo "::error::SPEC-042 AC1 ran for $n of 11 media types — the verifier was not compared with the service"; sed -n '1,80p' /tmp/pest.out; exit 1; }
+          [ "$n" -eq 12 ] \
+            || { echo "::error::SPEC-042 AC1 ran for $n of 12 media types — the verifier was not compared with the service"; sed -n '1,80p' /tmp/pest.out; exit 1; }
 
       # The third pair needs the extension, so it can only run here.
       - name: Assert the verifier-extension comparison ran (SPEC-042)
         if: matrix.profile.ext
         run: |
           n=$(grep -c '✓.*agrees with the in-process reader through the verifier' /tmp/pest.out || true)
-          [ "$n" -eq 11 ] \
-            || { echo "::error::SPEC-042 AC1 ran for $n of 11 media types against the extension"; sed -n '1,80p' /tmp/pest.out; exit 1; }
+          [ "$n" -eq 12 ] \
+            || { echo "::error::SPEC-042 AC1 ran for $n of 12 media types against the extension"; sed -n '1,80p' /tmp/pest.out; exit 1; }
 
       - name: Assert the extension-only reader selection ran
         if: matrix.profile.ext
